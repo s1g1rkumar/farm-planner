@@ -1,0 +1,17 @@
+# Core Web Framework and Database
+Flask>=2.0.0
+Flask-SQLAlchemy>=3.0.0
+mysql-connector-python>=8.0.0  
+
+# Data Handling and Scientific Computing
+numpy>=1.22.0
+scikit-learn>=1.0.0          
+
+# API Interaction
+requests>=2.28.0
+
+# PDF and Reporting
+reportlab>=3.6.0
+
+# Image Processing (e.g., for reports or UI)
+Pillow>=9.0.0 

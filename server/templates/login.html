@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - Farm Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* (your original CSS - omitted here for brevity in this example)
+       Keep the same CSS you already had; it will work unchanged. */
+    :root{--primary-color:#22c55e;--primary-hover:#16a34a;--text-color:#e2e8f0;--text-muted:#94a3b8;--bg-color:#0f172a;--card-bg:#1e293b;--border-color:#334155;--input-bg:#0f172a;--error-color:#f43f5e;--success-color:#28a745}
+    *{box-sizing:border-box}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text-color);background-color:var(--bg-color);display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:20px;overflow:hidden}
+    #login-container{background-color:var(--card-bg);padding:3rem;border-radius:12px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -2px rgba(0,0,0,0.05);width:100%;max-width:420px;border:1px solid var(--border-color);z-index:10;animation:fadeIn .5s ease-out}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .login-header{text-align:center;margin-bottom:2.5rem}
+    .login-header h2{display:flex;justify-content:center;align-items:center;gap:.75rem;color:#fff;margin:0 0 .5rem;font-size:1.8rem;font-weight:700}
+    .login-header p{margin:0;color:var(--text-muted);font-size:1rem}
+    .input-group{margin-bottom:1.5rem}
+    .input-group label{display:block;margin-bottom:.5rem;font-weight:500;color:var(--text-color);font-size:.9rem}
+    .input-group input{width:100%;padding:.9rem 1rem;background:var(--input-bg);border:1px solid var(--border-color);color:var(--text-color);border-radius:8px;font-size:1rem;font-family:'Inter',sans-serif;transition:border-color .2s ease,box-shadow .2s ease}
+    .input-group input:focus{border-color:var(--primary-color);box-shadow:0 0 0 3px rgba(34,197,94,.25);outline:none}
+    .password-options{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.75rem}
+    .forgot-password{font-size:.875rem;color:var(--text-muted);text-decoration:none;transition:color .2s}
+    .forgot-password:hover{color:var(--primary-color);text-decoration:underline}
+    .password-wrapper{position:relative}
+    .password-wrapper input{padding-right:4.5rem}
+    .toggle-password-btn{position:absolute;right:1rem;top:50%;transform:translateY(-50%);color:var(--text-muted);cursor:pointer;font-size:.85rem;font-weight:600;user-select:none;transition:color .2s}
+    .toggle-password-btn:hover{color:var(--text-color)}
+    button{width:100%;padding:.9rem 1rem;background-color:var(--primary-color);color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s ease;display:flex;justify-content:center;align-items:center;height:50px}
+    button:hover:not(:disabled){background-color:var(--primary-hover);transform:translateY(-2px);box-shadow:0 4px 10px rgba(34,197,94,.2)}
+    button:active:not(:disabled){transform:translateY(0);box-shadow:none}
+    button:disabled{background-color:var(--border-color);color:var(--text-muted);cursor:not-allowed;opacity:.7}
+    #error-message{color:var(--error-color);text-align:center;margin-top:1.5rem;font-size:.9rem;display:none}
+    .shake{animation:shake .5s}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+    .spinner{display:inline-block;width:20px;height:20px;border:3px solid rgba(255,255,255,.3);border-radius:50%;border-top-color:#fff;animation:spin 1s ease-in-out infinite;margin-left:12px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .form-switcher{text-align:center;margin-top:2rem;font-size:.9rem;color:var(--text-muted)}
+    .form-switcher a{color:var(--primary-color);text-decoration:none;font-weight:600;transition:color .2s}
+    .form-switcher a:hover{color:var(--primary-hover);text-decoration:underline}
+  </style>
+</head>
+<body>
+
+  <div id="login-container">
+    <div class="login-header">
+      <h2>🌱 Farm Planner</h2>
+      <p>Welcome back! Please login to your account.</p>
+    </div>
+
+    <form id="login-form" autocomplete="on">
+      <div class="input-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required value="">
+      </div>
+
+      <div class="password-options">
+        <label for="password">Password</label>
+        <!-- <a href="#" class="forgot-password">Forgot Password?</a> -->
+      </div>
+
+      <div class="input-group" style="margin-top: -1rem;">
+        <div class="password-wrapper">
+          <input type="password" id="password" name="password" required value="">
+          <!-- FIXED: data-target had stray characters; use data-target="password" -->
+          <span class="toggle-password-btn" id="toggle-password" data-target="password" role="button" aria-pressed="false" aria-label="Show password">Show</span>
+        </div>
+      </div>
+
+      <button type="submit" id="login-button">Login</button>
+      <p id="error-message" role="alert" aria-live="polite"></p>
+    </form>
+
+    <div class="form-switcher">
+      <span id="switcher-text">Don't have an account?</span>
+      <a href="register">Register</a>
+    </div>
+  </div>
+
+  <script>
+    // Single DOMContentLoaded handler to wire both toggle and login behavior
+    document.addEventListener("DOMContentLoaded", () => {
+      // PASSWORD TOGGLE
+      document.querySelectorAll('.toggle-password-btn').forEach(button => {
+        // Use the button element (not event.target) for reliability
+        button.addEventListener('click', (e) => {
+          const targetId = button.dataset.target; // safer than e.target.dataset
+          const targetInput = document.getElementById(targetId);
+
+          if (!targetInput) {
+            console.error("Error: Could not find the target element with ID:", targetId);
+            return;
+          }
+
+          // Toggle type and update label & aria state
+          const isPassword = targetInput.type === 'password';
+          targetInput.type = isPassword ? 'text' : 'password';
+          button.textContent = isPassword ? 'Hide' : 'Show';
+          button.setAttribute('aria-pressed', String(isPassword));
+          button.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        });
+
+        // Allow keyboard activation (Enter/Space)
+        button.addEventListener('keydown', (e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            button.click();
+          }
+        });
+      });
+
+      // LOGIN FORM SUBMIT
+      const loginForm = document.getElementById("login-form");
+      const errorMessage = document.getElementById("error-message");
+      const loginButton = document.getElementById("login-button");
+
+      if (loginForm) {
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const username = (document.getElementById("username") || {}).value || "";
+          const password = (document.getElementById("password") || {}).value || "";
+
+          errorMessage.textContent = "";
+          errorMessage.style.display = "none";
+          loginButton.disabled = true;
+          const originalButtonText = loginButton.textContent;
+          loginButton.innerHTML = 'Logging in <span class="spinner" aria-hidden="true"></span>';
+
+          try {
+            const response = await fetch("/api/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ username, password }),
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+              window.location.href = "/";
+            } else {
+              errorMessage.textContent = result.error || "An unknown error occurred.";
+              errorMessage.style.display = "block";
+              loginButton.classList.add("shake");
+              setTimeout(() => loginButton.classList.remove("shake"), 500);
+            }
+          } catch (err) {
+            console.error("Login fetch error:", err);
+            errorMessage.textContent = "Could not connect to the server.";
+            errorMessage.style.display = "block";
+          } finally {
+            loginButton.disabled = false;
+            loginButton.textContent = originalButtonText;
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

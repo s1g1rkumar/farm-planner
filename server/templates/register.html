@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Farm Planner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Professional Green Theme */
+            --primary-color: #22c55e;
+            --primary-hover: #16a34a;
+
+            --text-color: #e2e8f0;
+            --text-muted: #94a3b8;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --input-bg: #0f172a;
+            --error-color: #f43f5e;
+            --success-color: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        #register-container {
+            background-color: var(--card-bg);
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid var(--border-color);
+            z-index: 10;
+            animation: fadeIn 0.5s ease-out;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .login-header h2 {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            color: #fff;
+            margin: 0 0 0.5rem 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 1rem;
+            min-height: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+            outline: none;
+        }
+
+        .password-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 4.5rem;
+        }
+
+        .toggle-password-btn {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            user-select: none;
+            transition: color 0.2s;
+        }
+
+        .toggle-password-btn:hover {
+            color: var(--text-color);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 50px;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(34, 197, 94, 0.2);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        button:disabled {
+            background-color: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .error-message-box {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            display: block;
+            min-height: 1.5rem;
+            color: var(--error-color);
+        }
+
+        .success {
+            color: var(--success-color);
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-8px);
+            }
+
+            50% {
+                transform: translateX(8px);
+            }
+
+            75% {
+                transform: translateX(-8px);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Form Switcher Styles */
+        .form-switcher {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .form-switcher a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .form-switcher a:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="register-container">
+
+        <div class="login-header">
+            <h2>🌱 Farm Planner</h2>
+            <p>Create a new account</p>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- 2. REGISTRATION FORM -->
+        <!-- ============================================== -->
+        <form id="register-form">
+            <div class="input-group">
+                <label for="register-username">Mobile number</label>
+                <input type="text" id="register-username" name="username" required>
+            </div>
+
+            <div class="input-group">
+                <label for="register-password">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="register-password" name="password" required>
+                    <span class="toggle-password-btn" data-target="register-password">Show</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="register-confirm-password">Confirm Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="register-confirm-password" name="confirm-password" required>
+                    <span class="toggle-password-btn" data-target="register-confirm-password">Show</span>
+                </div>
+            </div>
+
+            <button type="submit" id="register-btn">
+                <span>Register Account</span>
+            </button>
+            <div id="register-message-box" class="error-message-box"></div>
+        </form>
+
+         <div class="form-switcher">
+            <span id="switcher-text">Already have an account?</span> 
+            <a href="login">Login</a>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const registerForm = document.getElementById('register-form');
+
+            // --- Utility Functions ---
+
+            function setButtonLoading(button, isLoading, originalText) {
+                const btnSpan = button.querySelector('span');
+                if (isLoading) {
+                    btnSpan.innerHTML = '<div class="spinner"></div>';
+                    button.disabled = true;
+                } else {
+                    btnSpan.textContent = originalText;
+                    button.disabled = false;
+                }
+            }
+
+            function displayMessage(boxElement, message, isError = true) {
+                boxElement.textContent = message;
+                boxElement.classList.toggle('success', !isError);
+                boxElement.classList.toggle('error-message-box', isError);
+                if (isError) {
+                    boxElement.parentElement.classList.add('shake');
+                    setTimeout(() => boxElement.parentElement.classList.remove('shake'), 500);
+                }
+            }
+
+            // --- Toggle Password Visibility ---
+            document.querySelectorAll('.toggle-password-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const targetId = e.target.dataset.target;
+                    const targetInput = document.getElementById(targetId);
+
+                    if (targetInput.type === 'password') {
+                        targetInput.type = 'text';
+                        e.target.textContent = 'Hide';
+                    } else {
+                        targetInput.type = 'password';
+                        e.target.textContent = 'Show';
+                    }
+                });
+            });
+
+            if (registerForm) {
+                registerForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const btn = document.getElementById('register-btn');
+                    const msgBox = document.getElementById('register-message-box');
+                    const originalText = btn.textContent.trim();
+
+                    const username = document.getElementById('register-username').value;
+                    const password = document.getElementById('register-password').value;
+                    const confirmPassword = document.getElementById('register-confirm-password').value;
+
+                    // 1. Basic field check
+                    if (!username || !password || !confirmPassword) {
+                        return displayMessage(msgBox, "All fields are required.");
+                    }
+
+                    // 2. NEW: Mobile Number Validation for Username
+                    // Assumes a 10-digit number. Adjust the RegExp if your country's format is different.
+                    const mobileRegex = /^\d{10}$/;
+                    if (!mobileRegex.test(username)) {
+                        return displayMessage(msgBox, "Username must be a 10-digit mobile number.");
+                    }
+
+                    // 3. Password length check
+                    if (password.length < 6) {
+                        return displayMessage(msgBox, "Password must be at least 6 characters long.");
+                    }
+
+                    // 4. Password match check
+                    if (password !== confirmPassword) {
+                        return displayMessage(msgBox, "Passwords do not match.");
+                    }
+
+                    setButtonLoading(btn, true, originalText);
+                    msgBox.textContent = '';
+
+                    try {
+                        const response = await fetch('/api/register', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username, password })
+                        });
+
+                        const result = await response.json();
+
+                        if (response.ok && result.success) {
+                            // Note: Changed redirect to '/' which likely points to the index page. 
+                            // If you want the user to go to the login page after registration, change '/' to '/login'.
+                            displayMessage(msgBox, "Registration successful! Redirecting to home...", false);
+
+                            setTimeout(() => {
+                                window.location.href = "/";
+                            }, 1500);
+                        } else if (response.status === 409) {
+                            displayMessage(msgBox, "Mobile number is already registered. Try logging in.");
+                        } else {
+                            displayMessage(msgBox, result.error || "Registration failed. Please try again.");
+                        }
+                    } catch (error) {
+                        console.error('Registration request failed:', error);
+                        displayMessage(msgBox, "Could not connect to the server.");
+                    } finally {
+                        setButtonLoading(btn, false, originalText);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

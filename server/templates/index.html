@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌾 Farm Intelligence Dashboard</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    
+    <header id="app-header">
+        <div class="header-left">
+            <span class="logo-icon">🌱</span>
+            <h1>Farm Intelligence Dashboard</h1>
+        </div>
+        <div class="header-right">
+            <div id="status-bar" class="status-indicator">
+                <span class="status-dot"></span> 
+                <span class="status-text">Status: Loading...</span>
+            </div>
+            <a href="/logout" class="logout-button">Logout</a>
+        </div>
+    </header>
+
+    <div id="app-container">
+
+        <main id="main-content">
+            
+            <div class="card tab-card">
+                <div id="tab-header">
+                    <button class="tab-button active" onclick="showTab('live-panel', this)">
+                        <span class="tab-icon">📊</span> Live Sensor Trends
+                    </button>
+                    <button class="tab-button" onclick="showTab('map-panel', this)">
+                        <span class="tab-icon">🗺️</span> Map & Weather Planning
+                    </button>
+                </div>
+
+                <section id="live-panel" class="tab-content active">
+                    
+                    <div class="card water-tank-card">
+                        <div class="water-tank-info">
+                            <span id="water-tank-percent">--%</span>
+                            <span id="water-tank-label">Water Level</span>
+                        </div>
+                        <div class="water-tank-gauge">
+                            <div class="tank-outline">
+                                <div class="water-level-fill" id="water-level-fill">
+                                    <div class="water-wave"></div>
+                                </div>
+                            </div>
+                            <div class="tank-ticks">
+                                <span>100%</span>
+                                <span>75%</span>
+                                <span>50%</span>
+                                <span>25%</span>
+                                <span>0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="chart-grid">
+                        <div class="card chart-card">
+                            <h3>Soil Moisture (%)</h3>
+                            <div class="chart-container">
+                                <canvas id="soilMoistureChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>Temperature (°C)</h3>
+                            <div class="chart-container">
+                                <canvas id="airTempChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>Air Humidity (%)</h3>
+                            <div class="chart-container">
+                                <canvas id="airHumidityChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>Water TDS (ppm)</h3>
+                            <div class="chart-container">
+                                <canvas id="tdsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="trend-message">Trend: waiting for data...</p>
+                </section>
+
+                <section id="map-panel" class="tab-content">
+                    <div class="card map-card">
+                        <div id="map-container">
+                            <div id="map"></div>
+                        </div>
+                        <div id="map-controls">
+                            <span id="map-status">Status: map loaded.</span>
+                            <div class="map-buttons">
+                                <button class="button-secondary" onclick="zoomMap(1)">Zoom In</button>
+                                <button class="button-secondary" onclick="zoomMap(-1)">Zoom Out</button>
+                                <button class="button-secondary" onclick="resetMap()">Reset View</button>
+                                <button class="button-primary" onclick="handleFetchWeather()">Fetch Weather Data</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- 🔥🔥 Sidebar With Dynamic Sections -->
+        <aside id="sidebar">
+            
+            <!-- FARM CONFIG (MAP TAB ONLY) -->
+            <div class="card sidebar-card" id="sidebar-config">
+                <h2><span class="card-icon">⚙️</span> Farm Configuration</h2>
+                <div class="input-group">
+                    <label for="lat">Latitude</label>
+                    <input type="text" id="lat" value="27.0" class="mono-font">
+                </div>
+                <div class="input-group">
+                    <label for="lon">Longitude</label>
+                    <input type="text" id="lon" value="77.0" class="mono-font">
+                </div>
+                <div class="input-group">
+                    <label for="earthdataToken">Earthdata Token</label>
+                    <input type="password" placeholder="API token (hidden)" id="earthdataToken" value="*******">
+                </div>
+                <div class="input-group">
+                    <label for="forecastWindow">Forecast (days)</label>
+                    <input type="number" id="forecastWindow" value="7" min="1" max="30">
+                </div>
+                <div class="input-group">
+                    <label for="plantType">Plant Type</label>
+                    <input type="text" id="plantType" placeholder="Eg: Wheat" value="Wheat">
+                </div>
+                <div class="input-group">
+                    <label for="tankHeight">Tank Height (cm)</label>
+                    <input type="text" id="tankHeight" value="60.00 cm" class="mono-font">
+                </div>
+            </div>
+
+            <!-- LIVE SENSOR STATUS (LIVE TAB ONLY) -->
+            <div class="card sidebar-card" id="sidebar-status">
+                <h2><span class="card-icon">📡</span> Live Sensor Status</h2>
+                <div class="indicator-grid">
+                    <div class="indicator">
+                        <label>Soil</label>
+                        <span class="value" id="soil-status">--</span>
+                    </div>
+                    <div class="indicator">
+                        <label>Temp</label>
+                        <span class="value" id="temp-status">--</span>
+                    </div>
+                    <div class="indicator">
+                        <label>Humidity</label>
+                        <span class="value" id="hum-status">--</span>
+                    </div>
+                    <div class="indicator">
+                        <label>TDS</label>
+                        <span class="value" id="tds-status">--</span>
+                    </div>
+                    <div class="indicator indicator-full">
+                        <label>Water Level</label>
+                        <span class="value" id="water-status">--</span>
+                    </div>
+                    <div class="indicator indicator-full pump-indicator" id="pump-indicator-wrapper">
+                        <label>Pump Status</label>
+                        <span class="value" id="pump-status">PUMP_OFF</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORTS (MAP TAB ONLY) -->
+            <div class="card sidebar-card" id="sidebar-reports">
+                <h2><span class="card-icon">📈</span> Planning & Reports</h2>
+                <button id="getRecBtn" class="button-primary" style="width: 100%;">Compute Recommendations</button>
+                <textarea id="recommendationsOutput" rows="7" readonly placeholder="Recommendations will appear here..."></textarea>
+                <button id="generateReportBtn" class="button-secondary" style="width: 100%;">Generate PDF Report</button>
+                <div id="reportLink"></div>
+            </div>
+
+        </aside>
+    </div>
+
+    <div id="error-bar" style="display: none;">
+        ERROR: Server failed to start.
+    </div>
+
+    <!-- 🔥🔥 Sidebar + Tab Control Script -->
+    <script>
+        function updateSidebar(panelId) {
+            const config = document.getElementById("sidebar-config");
+            const status = document.getElementById("sidebar-status");
+            const reports = document.getElementById("sidebar-reports");
+
+            if (panelId === "live-panel") {
+                status.style.display = "block";
+                config.style.display = "none";
+                reports.style.display = "none";
+            }
+
+            if (panelId === "map-panel") {
+                status.style.display = "none";
+                config.style.display = "block";
+                reports.style.display = "block";
+            }
+        }
+
+        function showTab(panelId, button) {
+            document.querySelectorAll('.tab-content').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(panelId).classList.add('active');
+            button.classList.add('active');
+
+            updateSidebar(panelId);
+
+            if (panelId === 'map-panel' && window.myMap) {
+                window.myMap.invalidateSize();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            updateSidebar("live-panel");
+        });
+    </script>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
